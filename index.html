@@ -17,7 +17,7 @@
   --feder:cubic-bezier(.3,1.6,.5,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--seite);color:var(--text);font-family:"Outfit",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--seite);color:var(--text);font-family:"Outfit",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 ::selection{background:var(--gold);color:var(--text)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,.zahl{font-family:"Brico",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05}
@@ -351,7 +351,8 @@ const ton = (() => {
 })();
 $("ton").setAttribute("aria-pressed", ton.an);
 $("ton").addEventListener("click", () => { const a = ton.umschalten(); $("ton").setAttribute("aria-pressed", a); if (a && laeuft) ton.musik(true); });
-addEventListener("pointerdown", () => ton.init(), {once:true});
+for (const ev of ["pointerdown","touchend","click"]) addEventListener(ev, () => ton.init(), {passive:true});
+const vibrier = ms => { try { if (ton.an && navigator.vibrate) navigator.vibrate(ms); } catch {} };
 addEventListener("keydown", () => ton.init(), {once:true});
 
 // ---------- Startbildschirm ----------
@@ -465,9 +466,10 @@ addEventListener("pointermove", e => { if (eingabe.stick && e.pointerId===eingab
 const stickLos = e => { if (eingabe.stick && e.pointerId===eingabe.stick.id) eingabe.stick = null; };
 addEventListener("pointerup", stickLos); addEventListener("pointercancel", stickLos);
 const sp = $("sprint");
-sp.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); eingabe.sprint = true; sp.classList.add("an"); });
+sp.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { sp.setPointerCapture(e.pointerId); } catch {} eingabe.sprint = true; sp.classList.add("an"); ton.init(); vibrier(8); });
+sp.addEventListener("contextmenu", e => e.preventDefault());
 const spAus = () => { eingabe.sprint = false; sp.classList.remove("an"); };
-sp.addEventListener("pointerup", spAus); sp.addEventListener("pointercancel", spAus); sp.addEventListener("pointerleave", spAus);
+sp.addEventListener("pointerup", spAus); sp.addEventListener("pointercancel", spAus); sp.addEventListener("lostpointercapture", spAus);
 
 function eingabeLesen(){
   let dx=0, dy=0, k=0;
@@ -588,10 +590,10 @@ function frisst(a,b){
   const plus = b.m*0.9; a.m += plus; a.quetsch = 1;
   const nah = Math.hypot(b.x-kam.x, b.y-kam.y) < Math.max(W,H)/kam.z;
   if (nah) { konfetti(b.x, b.y, a.ich ? 46 : 14, a.ich ? 420 : 220); ring(b.x, b.y, radius(b.m), radius(b.m)*2.6, a.ich ? "#D9A42B" : "rgba(22,48,42,.35)", .55); }
-  if (b.ich) { b.tot = true; wackeln = 18; ton.tod(); spielEnde(a); return; }
+  if (b.ich) { b.tot = true; wackeln = 18; ton.tod(); vibrier(200); spielEnde(a); return; }
   b.tot = true; b.wieder = rnd(3,7);
   if (a.ich) {
-    gefressen++; wackeln = b.boss ? 16 : 9; hudBump(true); ton.fressen(b.boss);
+    gefressen++; wackeln = b.boss ? 16 : 9; hudBump(true); ton.fressen(b.boss); vibrier(b.boss ? [30,40,60] : 25);
     schwebText(b.x, b.y - radius(b.m), `+${Math.round(plus)}`, "#2E7D6B", 34);
     spruch(`${b.name}: „${b.spruch}“`, b.bild, b.boss);
     if (b.boss) { blitz(); konfetti(b.x, b.y, 70, 600); }
@@ -602,7 +604,7 @@ function ortGefressen(z, o){
   o.tot = true; o.wieder = 35;
   konfetti(o.x, o.y, z.ich ? 80 : 20, z.ich ? 560 : 260, ["#D9A42B","#F0C24F","#E6C49C","#FFF9F0","#2E7D6B"]);
   ring(o.x, o.y, radius(o.m), radius(o.m)*3, "#D9A42B", .8);
-  if (z.ich) { wackeln = 18; blitz(); ton.ort(); hudBump(true); schwebText(o.x, o.y - radius(o.m), `+${Math.round(plus)}`, "#9A7212", 40); spruch(o.spruch, o.bild, true); }
+  if (z.ich) { wackeln = 18; blitz(); ton.ort(); vibrier([40,30,80]); hudBump(true); schwebText(o.x, o.y - radius(o.m), `+${Math.round(plus)}`, "#9A7212", 40); spruch(o.spruch, o.bild, true); }
 }
 
 // ---------- Zeichnen ----------
