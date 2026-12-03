@@ -385,7 +385,7 @@ function eingabeLesen(){
 
 // ---------- Logik ----------
 function tempo(z){
-  let v = 330*Math.pow(z.m, -0.24) + 48;
+  let v = 60 + 900/Math.sqrt(z.m); // klein = schnell, groß = träge
   if (z.figur==="julian" && z.ich) v *= 1.1;
   if (imElbe(z.x,z.y)) v *= 0.72;
   if (z.boss) v *= 0.8;
@@ -402,17 +402,17 @@ function botDenken(b){
     if (o===b || o.tot) continue;
     const d = Math.hypot(o.x-b.x, o.y-b.y) - radius(o.m);
     if (o.m > b.m*1.2 && d < 340 + r && d < fd) { flucht=o; fd=d; }
-    else if (b.m > o.m*1.25 && d < (b.boss?700:460) && d < bd && !(o.ich && jetzt() < schonBis + 3000)) { beute=o; bd=d; }
+    else if (b.m > o.m*1.25 && d < (o.ich ? 360 : b.boss?700:460) && d < bd && !(o.ich && jetzt() < schonBis + 3000)) { beute=o; bd=d; }
   }
   for (const o of orte) { if (!o.tot && b.m > o.m*1.25) { const d = Math.hypot(o.x-b.x,o.y-b.y); if (d < 500 && d < bd) { beute=o; bd=d; } } }
-  b.sprint = false;
+  b.sprint = false; b.jagtIch = false;
   if (flucht && (!beute || fd < bd*0.8)) {
     const dx=b.x-flucht.x, dy=b.y-flucht.y, l=Math.hypot(dx,dy)||1;
     b.ziel = {x:b.x+dx/l*400, y:b.y+dy/l*400};
     b.sprint = fd < 90 && b.m > 30 && Math.random() < .5;
   } else if (beute) {
     b.ziel = {x:beute.x + (beute.vx||0)*0.4, y:beute.y + (beute.vy||0)*0.4};
-    b.sprint = !b.boss && bd < 160 && b.m > 40 && Math.random() < .35;
+    b.jagtIch = !!beute.ich;
   } else {
     let c=null, cd=1e9;
     for (let i=0;i<coins.length;i+=3) { const k=coins[i]; const d=(k.x-b.x)**2+(k.y-b.y)**2 - k.m*900; if (d<cd){cd=d;c=k;} }
@@ -445,7 +445,7 @@ function schritt(dt){
     if (b.tot) { b.wieder -= dt; if (b.wieder <= 0) { const p=freieStelle(800); Object.assign(b, {x:p.x, y:p.y, m:b.boss? b.startMasse : rnd(12,30), tot:false, vx:0, vy:0, auftauch:0}); } continue; }
     b.denk -= dt; if (b.denk <= 0) botDenken(b);
     const dx=b.ziel.x-b.x, dy=b.ziel.y-b.y, l=Math.hypot(dx,dy)||1;
-    bewegen(b, dx/l, dy/l, Math.min(1, l/60), dt);
+    bewegen(b, dx/l, dy/l, Math.min(1, l/60)*(b.jagtIch ? 0.9 : 1), dt);
   }
   for (const o of orte) { if (o.tot) { o.wieder -= dt; if (o.wieder <= 0) { o.tot=false; o.auftauch=0; } } else o.auftauch = Math.min(1, o.auftauch + dt*1.5); }
   // Coins
