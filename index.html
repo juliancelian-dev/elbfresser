@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#F5EBDA">
 <title>Elbfresser · Dresden 12.12.</title>
 <meta name="description" content="Friss Landskron-Coins, Sehenswürdigkeiten und alles, was kleiner ist. Das Spiel zum Dresden-Trip.">
@@ -17,7 +17,7 @@
   --feder:cubic-bezier(.3,1.6,.5,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--seite);color:var(--text);font-family:"Outfit",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;touch-action:none;overflow:hidden;background:var(--seite);color:var(--text);font-family:"Outfit",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 ::selection{background:var(--gold);color:var(--text)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,.zahl{font-family:"Brico",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05}
@@ -103,7 +103,7 @@ button{cursor:pointer;border:0;background:none}
 @keyframes zaehl{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.9)}}
 #blitz{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,236,170,.7),rgba(255,236,170,0) 62%);opacity:0;transition:opacity .6s}
 #blitz.an{opacity:1;transition:none}
-#sprint{position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:max(var(--s32),env(safe-area-inset-bottom));width:80px;height:80px;border-radius:999px;background:var(--gold);color:var(--text);font-family:"Brico";font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--gold-tief), var(--schatten);pointer-events:auto;touch-action:none;display:none;transition:transform .12s, box-shadow .12s}
+#sprint{-webkit-user-select:none;user-select:none;position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:max(var(--s32),env(safe-area-inset-bottom));width:80px;height:80px;border-radius:999px;background:var(--gold);color:var(--text);font-family:"Brico";font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--gold-tief), var(--schatten);pointer-events:auto;touch-action:none;display:none;transition:transform .12s, box-shadow .12s}
 #sprint.an{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 var(--gold-tief)}
 body.touch #sprint{display:block}
 #ton{position:absolute;pointer-events:auto;left:max(var(--s16),env(safe-area-inset-left));bottom:max(var(--s16),env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:999px;background:var(--flaeche);box-shadow:var(--schatten);display:flex;align-items:center;justify-content:center;color:var(--text);transition:transform .15s var(--feder)}
@@ -465,6 +465,25 @@ canvas.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") ret
 addEventListener("pointermove", e => { if (eingabe.stick && e.pointerId===eingabe.stick.id){ eingabe.stick.x=e.clientX; eingabe.stick.y=e.clientY; } });
 const stickLos = e => { if (eingabe.stick && e.pointerId===eingabe.stick.id) eingabe.stick = null; };
 addEventListener("pointerup", stickLos); addEventListener("pointercancel", stickLos);
+
+// iPhone: kein Zoom durch Doppeltippen oder Zwei-Finger-Geste im Spiel
+const imSpielfeld = el => el && (el === canvas || el.closest?.("#hud"));
+let letzterTipp = 0;
+document.addEventListener("touchstart", e => { if (laeuft && e.target.closest?.("#sprint")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchend", e => {
+  const t = Date.now();
+  if (imSpielfeld(e.target) && t - letzterTipp < 350) e.preventDefault();
+  letzterTipp = t;
+}, {passive:false});
+document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
+for (const g of ["gesturestart","gesturechange"]) document.addEventListener(g, e => e.preventDefault(), {passive:false});
+// Falls doch gezoomt wurde: Ansicht zurücksetzen
+function zoomZurueck(){
+  if (!window.visualViewport || visualViewport.scale <= 1.01) return;
+  const vp = $("vp"), c = vp.content;
+  vp.content = c.replace("maximum-scale=1", "maximum-scale=1.01"); requestAnimationFrame(() => vp.content = c);
+}
+window.visualViewport?.addEventListener("resize", zoomZurueck);
 const sp = $("sprint");
 sp.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { sp.setPointerCapture(e.pointerId); } catch {} eingabe.sprint = true; sp.classList.add("an"); ton.init(); vibrier(8); });
 sp.addEventListener("contextmenu", e => e.preventDefault());
@@ -781,7 +800,7 @@ function spielStart(){
   kam = {x:ich.x, y:ich.y, z:2.2};
   $("start").hidden = true; $("ende").hidden = true; $("hud").hidden = false;
   $("hinweis").style.opacity = 1; setTimeout(() => $("hinweis").style.opacity = 0, 5000);
-  laeuft = true; hud(); ton.init(); ton.musik(true); countdown();
+  zoomZurueck(); laeuft = true; hud(); ton.init(); ton.musik(true); countdown();
   ring(ich.x, ich.y, radius(ich.m), radius(ich.m)*3, "#2E7D6B", .7);
 }
 
