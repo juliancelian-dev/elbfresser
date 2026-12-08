@@ -851,7 +851,9 @@ function zeichnen(t, dt){
     const dreh = Math.abs(Math.cos(t/900 + c.d)), w = s*(.55 + .45*dreh);
     if (c.m > 7) { ctx.beginPath(); ctx.arc(c.x, c.y, s*0.9 + Math.sin(t/200+c.d)*2, 0, 6.29); ctx.fillStyle = "rgba(240,194,79,.28)"; ctx.fill(); }
     ctx.beginPath(); ctx.ellipse(c.x, c.y + s*.42, w*.42, s*.12, 0, 0, 6.29); ctx.fillStyle = "rgba(22,48,42,.15)"; ctx.fill();
+    const gesperrt = c.sperre && c.sperre > jetzt(); if (gesperrt) ctx.globalAlpha = .4;
     ctx.drawImage(ci, c.x - w/2, c.y - s/2, w, s);
+    if (gesperrt) ctx.globalAlpha = 1;
   }
   // Zellen
   const sicht = zellen.filter(z => !z.tot).sort((a,b) => a.m - b.m);
@@ -958,14 +960,14 @@ function gefahrStart(){
   const r = radius(ich.m), sicht = Math.max(400, Math.min(W,H)/2/kam.z), art = lv.gefahr;
   if (art === "bahn") {
     const h = 110 + r*0.4, l = h*4, y = Math.max(h, Math.min(WELT-h, ich.y + rnd(-.4,.4)*sicht)), v = Math.random() < .5 ? 1 : -1;
-    gefahr = {art, t:0, warn:2, y, h, l, x: v > 0 ? -l : WELT + l, v: v*2400};
+    gefahr = {art, t:0, warn:3.5, y, h, l, x: v > 0 ? -l : WELT + l, v: v*2400};
   } else if (art === "stein") {
     const steine = [];
-    for (let i=0;i<4;i++) { const a = rnd(0,6.28), d = i ? rnd(.3,.9)*sicht : rnd(0,40); steine.push({x:ich.x + Math.cos(a)*d, y:ich.y + Math.sin(a)*d, r:70 + r*0.5}); }
-    gefahr = {art, t:0, warn:1.8, steine};
+    for (let i=0;i<4;i++) { const a = rnd(0,6.28), d = i ? rnd(.3,.9)*sicht : rnd(0,40); steine.push({x:ich.x + Math.cos(a)*d, y:ich.y + Math.sin(a)*d, r:50 + r*0.35}); }
+    gefahr = {art, t:0, warn:3.5, steine};
   } else {
     const a = rnd(0,6.28), d = Math.max(700, sicht*1.2), kr = 50 + r*0.3, v = 650;
-    gefahr = {art, t:0, warn:1.6, x:ich.x - Math.cos(a)*d, y:ich.y - Math.sin(a)*d, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:kr, dauer:2*d/v, x0:ich.x - Math.cos(a)*d, y0:ich.y - Math.sin(a)*d};
+    gefahr = {art, t:0, warn:2.5, x:ich.x - Math.cos(a)*d, y:ich.y - Math.sin(a)*d, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:kr, dauer:2*d/v, x0:ich.x - Math.cos(a)*d, y0:ich.y - Math.sin(a)*d};
   }
   const g = GEFAHR[art]; spruch(g.warn, g.bild, true); ton.piep(false); vibrier(40);
 }
@@ -997,7 +999,7 @@ function treffer(g){
   const weg = ich.m*0.25; ich.m -= weg; ich.quetsch = 1; wackeln = 22; blitz(); ton.tod(); vibrier([60,40,60]);
   spruch(GEFAHR[g.art].treffer, GEFAHR[g.art].bild, true);
   schwebText(ich.x, ich.y - radius(ich.m), `-${Math.round(weg)}`, "#B4513F", 40);
-  const n = Math.min(36, Math.max(6, Math.round(weg/6))), bis = jetzt() + 1500;
+  const n = Math.min(36, Math.max(6, Math.round(weg/6))), bis = jetzt() + 15000;
   for (let i=0;i<n;i++) { const a = rnd(0,6.28), d = reichweite(ich) + rnd(30,200);
     coins.push({x:Math.max(40, Math.min(WELT-40, ich.x + Math.cos(a)*d)), y:Math.max(40, Math.min(WELT-40, ich.y + Math.sin(a)*d)), m:weg*0.8/n, d:rnd(0,6.28), sperre:bis}); }
   if (coins.length > 820) coins.splice(0, coins.length - 820);
@@ -1062,7 +1064,7 @@ function pause(an){
     $("pause-info").textContent = `Level ${level+1} in ${lv.name}. Bisher ${summe + Math.round(maxMasse)} Punkte.`;
     $("pause-menue").hidden = false; $("weiter").focus({preventScroll:true});
   } else {
-    const d = jetzt() - pauseSeit; schonBis += d; startZeit += d;
+    const d = jetzt() - pauseSeit; schonBis += d; startZeit += d; for (const c of coins) if (c.sperre) c.sperre += d;
     $("pause-menue").hidden = true; ton.musik(true);
   }
 }
