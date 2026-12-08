@@ -106,6 +106,14 @@ button{cursor:pointer;border:0;background:none}
 #sprint{-webkit-user-select:none;user-select:none;position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:max(var(--s32),env(safe-area-inset-bottom));width:80px;height:80px;border-radius:999px;background:var(--gold);color:var(--text);font-family:"Brico";font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--gold-tief), var(--schatten);pointer-events:auto;touch-action:none;display:none;transition:transform .12s, box-shadow .12s}
 #sprint.an{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 var(--gold-tief)}
 body.touch #sprint{display:block}
+#zunge{position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:calc(max(var(--s32),env(safe-area-inset-bottom)) + 96px);width:72px;height:72px;border-radius:999px;background:conic-gradient(var(--rose) calc(var(--cd,1)*360deg), #E6C49C 0);color:var(--text);font-family:"Brico";font-weight:800;font-size:14px;line-height:1;box-shadow:0 4px 0 #B4513F, var(--schatten);pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s, box-shadow .12s;-webkit-user-select:none;user-select:none}
+#zunge[hidden]{display:none}
+#zunge small{font-size:12px;opacity:.7}
+body.touch #zunge small{display:none}
+#zunge.bereit{animation:bereit .5s var(--feder)}
+@keyframes bereit{50%{transform:scale(1.15)}}
+#zunge:active{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 #B4513F}
+body:not(.touch) #zunge{bottom:max(var(--s32),env(safe-area-inset-bottom))}
 #ton{position:absolute;pointer-events:auto;left:max(var(--s16),env(safe-area-inset-left));bottom:max(var(--s16),env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:999px;background:var(--flaeche);box-shadow:var(--schatten);display:flex;align-items:center;justify-content:center;color:var(--text);transition:transform .15s var(--feder)}
 #ton:active{transform:scale(.92)}
 #ton svg{width:24px;height:24px}
@@ -160,6 +168,7 @@ body.touch .hinweis{bottom:calc(max(var(--s32),env(safe-area-inset-bottom)) + 96
   <div class="hinweis" id="hinweis">Maus lenkt · Leertaste sprintet</div>
   <button id="ton" aria-label="Ton an oder aus" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g class="an"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="aus"><path d="M17 9l5 6M22 9l-5 6"/></g></svg></button>
   <button id="sprint" aria-label="Sprinten">Sprint</button>
+  <button id="zunge" aria-label="Schnauzer-Zunge" hidden><span>Zunge</span><small>E</small></button>
 </div>
 
 <section class="ebene dunst" id="start">
@@ -203,10 +212,10 @@ const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- Figuren ----------
 const FIGUREN = {
-  julian:{name:"Julian", vorteil:"Zu hyped. Läuft 10 % schneller.", namen:["Julian","Hyper-Julian","Julian (zu hyped)"], spruch:["Zu hyped gewesen.","Julian ist weg. Endlich Ruhe.","War eh zu laut."]},
-  ben:{name:"Ben", vorteil:"Der Schnauzer wiegt. Startet dicker.", namen:["Ben","Meme-Ben","Schnauzer-Ben"], spruch:["Kenn ich, das Meme.","Ben wiederholt sich. Nicht mehr.","Der Schnauzer bleibt."]},
-  joop:{name:"Joop", vorteil:"Spaghetti-Arme. Frisst aus größerer Entfernung.", namen:["Joop","Joost","Spaghetti-Joop"], spruch:["Ich heiß Joop, nicht Joost!","Die Arme waren zu lang.","Al dente erwischt."]},
-  keanu:{name:"Keanu", vorteil:"Popel klebt. Coins geben 30 % mehr.", namen:["Keanu","Popel-Keanu","Keanu (frisch)"], spruch:["Einfach weggepopelt.","Keanu ist im Taschentuch.","Ab in den Ärmel."]},
+  julian:{name:"Julian", vorteil:"Glotzauge. Sieht weiter, Pfeile warnen vor Großen.", namen:["Julian","Hyper-Julian","Julian (zu hyped)"], spruch:["Zu hyped gewesen.","Julian ist weg. Endlich Ruhe.","War eh zu laut."]},
+  ben:{name:"Ben", vorteil:"Schnauzer-Zunge. Zieht alle 12 s einen Kleineren ran.", namen:["Ben","Meme-Ben","Schnauzer-Ben"], spruch:["Kenn ich, das Meme.","Ben wiederholt sich. Nicht mehr.","Der Schnauzer bleibt."]},
+  joop:{name:"Joop", vorteil:"Spaghetti-Arme. Frisst aus etwas größerer Entfernung.", namen:["Joop","Joost","Spaghetti-Joop"], spruch:["Ich heiß Joop, nicht Joost!","Die Arme waren zu lang.","Al dente erwischt."]},
+  keanu:{name:"Keanu", vorteil:"Klebrig. Coins und Kleinere bleiben an ihm hängen.", namen:["Keanu","Popel-Keanu","Keanu (frisch)"], spruch:["Einfach weggepopelt.","Keanu ist im Taschentuch.","Ab in den Ärmel."]},
 };
 const NPCS = [
   {bild:"stollen", namen:["Stollen","Stollen (trocken)"], spruch:"Ich war eh zu trocken."},
@@ -345,6 +354,7 @@ const ton = (() => {
       osz(330, t, .9, {typ:"sawtooth", vol:.14, bis:70, filter:1400}); osz(165, t+.05, .9, {typ:"square", vol:.08, bis:45, filter:900});
       rauschen(t, .25, {vol:.25, freq:600, typ:"lowpass"}); },
     piep(los){ if (!ac) return; const t = ac.currentTime; osz(los ? 1046 : 660, t, los ? .35 : .15, {vol:.14}); if (los) osz(1568, t+.06, .3, {vol:.08}); },
+    zunge(){ if (!ac) return; const t = ac.currentTime; osz(180, t, .14, {typ:"sawtooth", vol:.12, bis:900, filter:2000}); osz(900, t+.16, .3, {typ:"sine", vol:.18, bis:160}); rauschen(t+.15, .08, {vol:.15, freq:1400, typ:"lowpass"}); },
     sprint(){ if (!ac) return; rauschen(ac.currentTime, .3, {vol:.12, freq:600, typ:"bandpass", bis:2600}); },
     klick(){ if (!ac) return; osz(880, ac.currentTime, .05, {typ:"triangle", vol:.1}); },
   };
@@ -413,7 +423,7 @@ function neuerCoin(){
 }
 function weltBauen(){
   zellen = []; coins = []; orte = []; teilchen = []; ringe = []; texte = [];
-  ich = neueZelle({x:WELT*0.5, y:WELT*0.22, masse: wahl==="ben" ? 34 : 24, bild:wahl, name:spielerName, figur:wahl, ich:true});
+  ich = neueZelle({x:WELT*0.5, y:WELT*0.22, masse: 24, bild:wahl, name:spielerName, figur:wahl, ich:true});
   zellen.push(ich);
   for (const [k,g] of Object.entries(FIGUREN)) {
     if (k === wahl) continue;
@@ -431,7 +441,7 @@ function weltBauen(){
     const y = o.ab ? elbeMitte(o.x) + ELBE_B/2 + o.ab + radius(o.masse)*0.6 : elbeMitte(o.x);
     orte.push({...o, y, m:o.masse, tot:false, wieder:0, auftauch:1});
   }
-  for (let i=0;i<820;i++) coins.push(neuerCoin());
+  for (let i=0;i<650;i++) coins.push(neuerCoin());
 }
 
 // ---------- Effekte ----------
@@ -459,7 +469,7 @@ function spruch(text, bild, gold){
 
 // ---------- Eingabe ----------
 addEventListener("mousemove", e => { eingabe.maus = {x:e.clientX, y:e.clientY}; });
-addEventListener("keydown", e => { if (e.code==="Space" && laeuft){ eingabe.sprint = true; e.preventDefault(); } });
+addEventListener("keydown", e => { if (e.code==="Space" && laeuft){ eingabe.sprint = true; e.preventDefault(); } if (e.code==="KeyE" && laeuft) zungeLos(); });
 addEventListener("keyup", e => { if (e.code==="Space") eingabe.sprint = false; });
 canvas.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; eingabe.stick = {id:e.pointerId, ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY}; });
 addEventListener("pointermove", e => { if (eingabe.stick && e.pointerId===eingabe.stick.id){ eingabe.stick.x=e.clientX; eingabe.stick.y=e.clientY; } });
@@ -469,7 +479,7 @@ addEventListener("pointerup", stickLos); addEventListener("pointercancel", stick
 // iPhone: kein Zoom durch Doppeltippen oder Zwei-Finger-Geste im Spiel
 const imSpielfeld = el => el && (el === canvas || el.closest?.("#hud"));
 let letzterTipp = 0;
-document.addEventListener("touchstart", e => { if (laeuft && e.target.closest?.("#sprint")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchstart", e => { if (laeuft && e.target.closest?.("#sprint, #zunge")) e.preventDefault(); }, {passive:false});
 document.addEventListener("touchend", e => {
   const t = Date.now();
   if (imSpielfeld(e.target) && t - letzterTipp < 350) e.preventDefault();
@@ -484,6 +494,9 @@ function zoomZurueck(){
   vp.content = c.replace("maximum-scale=1", "maximum-scale=1.01"); requestAnimationFrame(() => vp.content = c);
 }
 window.visualViewport?.addEventListener("resize", zoomZurueck);
+const zk = $("zunge");
+zk.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); zungeLos(); });
+zk.addEventListener("contextmenu", e => e.preventDefault());
 const sp = $("sprint");
 sp.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { sp.setPointerCapture(e.pointerId); } catch {} eingabe.sprint = true; sp.classList.add("an"); ton.init(); vibrier(8); });
 sp.addEventListener("contextmenu", e => e.preventDefault());
@@ -508,13 +521,13 @@ function eingabeLesen(){
 // ---------- Logik ----------
 function tempo(z){
   let v = 60 + 900/Math.sqrt(z.m); // klein = schnell, groß = träge
-  if (z.figur==="julian" && z.ich) v *= 1.1;
   if (imElbe(z.x,z.y)) v *= 0.72;
   if (z.boss) v *= 0.8;
   if (z.sprint) v *= 1.75;
+  if (z.klebt > 0) v *= 0.65;
   return v;
 }
-const reichweite = z => radius(z.m) * (z.ich && z.figur==="joop" ? 1.28 : 1);
+const reichweite = z => radius(z.m) * (z.ich && z.figur==="joop" ? 1.15 : 1);
 const geschuetzt = z => z.ich && jetzt() < schonBis;
 
 function botDenken(b){
@@ -524,7 +537,7 @@ function botDenken(b){
     if (o===b || o.tot) continue;
     const d = Math.hypot(o.x-b.x, o.y-b.y) - radius(o.m);
     if (o.m > b.m*1.2 && d < 340 + r && d < fd) { flucht=o; fd=d; }
-    else if (b.m > o.m*1.25 && d < (o.ich ? 360 : b.boss?700:460) && d < bd && !(o.ich && jetzt() < schonBis + 3000)) { beute=o; bd=d; }
+    else if (b.m > o.m*1.25 && d < (o.ich ? 440 : b.boss?700:460) && d < bd && !(o.ich && jetzt() < schonBis + 3000)) { beute=o; bd=d; }
   }
   for (const o of orte) { if (!o.tot && b.m > o.m*1.25) { const d = Math.hypot(o.x-b.x,o.y-b.y); if (d < 500 && d < bd) { beute=o; bd=d; } } }
   b.sprint = false; b.jagtIch = false;
@@ -555,6 +568,7 @@ function bewegen(z, dx, dy, kraft, dt){
   } else z.sprint = false;
   if (z.m > 120) z.m -= (z.m-120)*0.0035*dt;
   z.quetsch = Math.max(0, z.quetsch - dt*2.2);
+  if (z.klebt > 0) z.klebt -= dt;
   z.auftauch = Math.min(1, z.auftauch + dt*2.5);
 }
 
@@ -568,9 +582,10 @@ function schritt(dt){
     if (b.tot) { b.wieder -= dt; if (b.wieder <= 0) { const p=freieStelle(800); Object.assign(b, {x:p.x, y:p.y, m:b.boss? b.startMasse : rnd(12,30), tot:false, vx:0, vy:0, auftauch:0}); } continue; }
     b.denk -= dt; if (b.denk <= 0) botDenken(b);
     const dx=b.ziel.x-b.x, dy=b.ziel.y-b.y, l=Math.hypot(dx,dy)||1;
-    bewegen(b, dx/l, dy/l, Math.min(1, l/60)*(b.jagtIch ? 0.9 : 1), dt);
+    bewegen(b, dx/l, dy/l, Math.min(1, l/60)*(b.jagtIch ? 0.95 : 1), dt);
   }
   for (const o of orte) { if (o.tot) { o.wieder -= dt; if (o.wieder <= 0) { o.tot=false; o.auftauch=0; } } else o.auftauch = Math.min(1, o.auftauch + dt*1.5); }
+  faehigkeiten(dt);
   // Coins
   let coinPlus = 0;
   for (const z of zellen) {
@@ -579,7 +594,7 @@ function schritt(dt){
     for (let i=0;i<coins.length;i++) {
       const c = coins[i], dx=c.x-z.x, dy=c.y-z.y, rr = r + Math.sqrt(c.m)*3;
       if (dx*dx+dy*dy < rr*rr) {
-        const g = c.m*(z.ich && z.figur==="keanu" ? 1.3 : 1); z.m += g;
+        const g = c.m; z.m += g;
         if (z.ich) { coinPlus += g; if (coinPlus === g) ton.coin(c.m); funken(c.x, c.y, c.m > 7 ? 10 : 4); if (c.m > 7) schwebText(c.x, c.y - 10, `+${Math.round(g)}`, "#9A7212", 22); }
         coins[i] = neuerCoin();
       }
@@ -624,6 +639,99 @@ function ortGefressen(z, o){
   konfetti(o.x, o.y, z.ich ? 80 : 20, z.ich ? 560 : 260, ["#D9A42B","#F0C24F","#E6C49C","#FFF9F0","#2E7D6B"]);
   ring(o.x, o.y, radius(o.m), radius(o.m)*3, "#D9A42B", .8);
   if (z.ich) { wackeln = 18; blitz(); ton.ort(); vibrier([40,30,80]); hudBump(true); schwebText(o.x, o.y - radius(o.m), `+${Math.round(plus)}`, "#9A7212", 40); spruch(o.spruch, o.bild, true); }
+}
+
+// ---------- Fähigkeiten ----------
+let zunge = null, zungeBereit = 0, zungeWarBereit = true;
+const ZUNGE_PAUSE = 12000;
+function zungeLos(){
+  if (!laeuft || !ich || ich.tot || ich.figur !== "ben" || zunge || jetzt() < zungeBereit) return;
+  const r = radius(ich.m), weite = r + 280;
+  let ziel = null, zd = 1e9;
+  for (const o of zellen) {
+    if (o === ich || o.tot || o.m*1.25 > ich.m) continue;
+    const d = Math.hypot(o.x-ich.x, o.y-ich.y) - radius(o.m);
+    if (d < weite && d < zd) { ziel = o; zd = d; }
+  }
+  const w = Math.atan2(ich.vy || eingabe.dy, ich.vx || eingabe.dx);
+  zunge = {t:0, ziel, leer: !ziel, wx: ich.x + Math.cos(w)*weite, wy: ich.y + Math.sin(w)*weite, gezogen:false};
+  zungeBereit = jetzt() + (ziel ? ZUNGE_PAUSE : 2500); zungeWarBereit = false;
+  ton.zunge(); vibrier(15);
+}
+function faehigkeiten(dt){
+  // Ben: Zunge raus (0,15 s), ziehen (0,35 s)
+  if (zunge) {
+    zunge.t += dt;
+    const z = zunge.ziel;
+    if (z && (z.tot || ich.tot)) zunge.ziel = null;
+    if (zunge.ziel && zunge.t > .15) {
+      const dx = ich.x - z.x, dy = ich.y - z.y, d = Math.hypot(dx,dy) || 1;
+      const halt = radius(ich.m) + radius(z.m) + 10;
+      if (!zunge.gezogen) { zunge.start = d; zunge.gezogen = true; zunge.zielAbstand = Math.max(halt, d - (radius(ich.m)*1.2 + 90)); if (z.denk !== undefined) z.denk = .6; }
+      const soll = zunge.start + (zunge.zielAbstand - zunge.start) * Math.min(1, (zunge.t-.15)/.35);
+      if (d > soll) { z.x += dx/d*(d-soll); z.y += dy/d*(d-soll); z.vx *= .5; z.vy *= .5; }
+    }
+    if (zunge.t > .55) zunge = null;
+  }
+  if (ich.figur === "ben") {
+    const rest = Math.max(0, zungeBereit - jetzt()), k = $("zunge");
+    k.style.setProperty("--cd", 1 - rest/ZUNGE_PAUSE);
+    if (!rest && !zungeWarBereit) { zungeWarBereit = true; k.classList.remove("bereit"); void k.offsetWidth; k.classList.add("bereit"); }
+  }
+  // Keanu: klebrig
+  if (ich.figur === "keanu" && !ich.tot) {
+    const r = radius(ich.m), feld = r*1.6 + 70;
+    for (const c of coins) {
+      const dx = ich.x-c.x, dy = ich.y-c.y, d = Math.hypot(dx,dy);
+      if (d < feld + 60 && d > 1) { const k = 200*dt*(1 - d/(feld+60)); c.x += dx/d*k*2; c.y += dy/d*k*2; }
+    }
+    for (const o of zellen) {
+      if (o === ich || o.tot || o.m*1.25 > ich.m) continue;
+      const dx = ich.x-o.x, dy = ich.y-o.y, d = Math.hypot(dx,dy) - radius(o.m);
+      if (d < feld && d > r*.6) { o.klebt = .15; const k = 80*dt*(1 - d/feld*.5); o.x += dx/(d+radius(o.m))*k; o.y += dy/(d+radius(o.m))*k; }
+    }
+  }
+}
+function faehigkeitZeichnen(t){
+  if (!ich || ich.tot) return;
+  const r = radius(ich.m);
+  if (ich.figur === "keanu") {
+    const feld = r*1.6 + 70;
+    ctx.beginPath();
+    for (let a=0; a<=64; a++) { const w = a/64*6.283, wob = Math.sin(w*5 + t/300)*5 + Math.sin(w*3 - t/450)*4; ctx.lineTo(ich.x + Math.cos(w)*(feld+wob), ich.y + Math.sin(w)*(feld+wob)); }
+    ctx.fillStyle = "rgba(143,190,92,.10)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(110,160,70,.35)"; ctx.stroke();
+  }
+  if (zunge) {
+    const p = zunge.t < .15 ? zunge.t/.15 : 1 - Math.max(0, zunge.t - .15)/.4;
+    const zx = zunge.ziel ? zunge.ziel.x : zunge.wx, zy = zunge.ziel ? zunge.ziel.y : zunge.wy;
+    const w = Math.atan2(zy-ich.y, zx-ich.x), sx = ich.x + Math.cos(w)*r*.35, sy = ich.y + Math.sin(w)*r*.1;
+    const len = Math.max(0, (Math.hypot(zx-sx, zy-sy) - (zunge.ziel ? radius(zunge.ziel.m)*.5 : 0))*Math.max(0,p));
+    const ex = sx + Math.cos(w)*len, ey = sy + Math.sin(w)*len, wellig = Math.sin(t/40)*6;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx+ex)/2 - Math.sin(w)*wellig, (sy+ey)/2 + Math.cos(w)*wellig, ex, ey);
+    ctx.lineWidth = Math.max(8, r*.22); ctx.strokeStyle = "#4A2E1F"; ctx.stroke();
+    ctx.lineWidth = Math.max(4, r*.1); ctx.strokeStyle = "#7A4E33"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex, ey, Math.max(7, r*.16), 0, 6.29); ctx.fillStyle = "#E9897A"; ctx.fill();
+  }
+}
+function glotzPfeile(t){
+  if (!laeuft || ich.figur !== "julian" || ich.tot) return;
+  const halbB = W/2/kam.z, halbH = H/2/kam.z;
+  for (const o of zellen) {
+    if (o.tot || o.ich || o.m < ich.m*1.25) continue;
+    const dx = o.x - ich.x, dy = o.y - ich.y, d = Math.hypot(dx, dy);
+    if (d > 1100 || (Math.abs(o.x-kam.x) < halbB && Math.abs(o.y-kam.y) < halbH)) continue;
+    const w = Math.atan2(dy, dx), rand = 36;
+    const k = Math.min((W/2 - rand)/Math.abs(Math.cos(w) || 1e-6), (H/2 - rand)/Math.abs(Math.sin(w) || 1e-6));
+    const px = W/2 + Math.cos(w)*k, py = H/2 + Math.sin(w)*k, nah = 1 - Math.min(1, (d-300)/800);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(w);
+    const s = 1 + Math.sin(t/140)*.08*nah;
+    ctx.scale(s*1.5, s*1.5); ctx.globalAlpha = .5 + .5*nah;
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, -12); ctx.lineTo(-5, 0); ctx.lineTo(-10, 12); ctx.closePath();
+    ctx.fillStyle = "#C2483A"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#FFF9F0"; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
 }
 
 // ---------- Zeichnen ----------
@@ -696,6 +804,7 @@ function zeichnen(t, dt){
   }
   ctx.globalAlpha = 1; texte = texte.filter(s => s.t < s.max);
   ctx.restore();
+  glotzPfeile(t);
   // Daumen-Stick
   if (eingabe.stick) {
     const s = eingabe.stick; ctx.lineWidth = 3;
@@ -733,6 +842,7 @@ function zelleZeichnen(z, t){
   // Schatten
   ctx.beginPath(); ctx.ellipse(z.x, z.y + r*.9, r*.92, r*.2, 0, 0, 6.29);
   ctx.fillStyle = z.ich ? "rgba(46,125,107,.4)" : "rgba(22,48,42,.2)"; ctx.fill();
+  if (z.ich) faehigkeitZeichnen(t);
   // Gefahr: wer dich fressen kann, bekommt einen pulsierenden Ring
   if (laeuft && !z.ich && !ich.tot && z.m >= ich.m*1.25 && Math.hypot(z.x-ich.x, z.y-ich.y) < r + radius(ich.m) + 380) {
     ctx.beginPath(); ctx.arc(z.x, z.y, r + 6 + Math.sin(t/120)*3, 0, 6.29); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(194,72,58,.55)"; ctx.stroke();
@@ -767,7 +877,7 @@ function loop(t){
   if (laeuft) {
     schritt(dt);
     const r = radius(ich.m), basis = Math.max(Math.min(W,H), Math.max(W,H)*0.62);
-    const zz = Math.min(2.6, basis*(W<600?0.019:0.0135)*Math.pow(r, -0.5));
+    const zz = Math.min(2.6, basis*(W<600?0.019:0.0135)*Math.pow(r, -0.5)) * (ich.figur==="julian" ? 0.82 : 1);
     kam.x += (ich.x - kam.x)*Math.min(1, dt*8); kam.y += (ich.y - kam.y)*Math.min(1, dt*8); kam.z += (zz - kam.z)*Math.min(1, dt*2.5);
     angezeigt += (ich.m - angezeigt)*Math.min(1, dt*10); $("masse").textContent = Math.round(angezeigt);
     hudTimer -= dt; if (hudTimer <= 0) { hud(); hudTimer = .25; }
@@ -800,6 +910,9 @@ function spielStart(){
   kam = {x:ich.x, y:ich.y, z:2.2};
   $("start").hidden = true; $("ende").hidden = true; $("hud").hidden = false;
   $("hinweis").style.opacity = 1; setTimeout(() => $("hinweis").style.opacity = 0, 5000);
+  zunge = null; zungeBereit = 0; zungeWarBereit = true;
+  $("zunge").hidden = wahl !== "ben";
+  $("hinweis").textContent = istTouch ? "Daumen ziehen lenkt" : (wahl==="ben" ? "Maus lenkt · Leertaste sprintet · E: Zunge" : "Maus lenkt · Leertaste sprintet");
   zoomZurueck(); laeuft = true; hud(); ton.init(); ton.musik(true); countdown();
   ring(ich.x, ich.y, radius(ich.m), radius(ich.m)*3, "#2E7D6B", .7);
 }
