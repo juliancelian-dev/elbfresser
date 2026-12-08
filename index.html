@@ -106,14 +106,13 @@ button{cursor:pointer;border:0;background:none}
 #sprint{-webkit-user-select:none;user-select:none;position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:max(var(--s32),env(safe-area-inset-bottom));width:80px;height:80px;border-radius:999px;background:var(--gold);color:var(--text);font-family:"Brico";font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--gold-tief), var(--schatten);pointer-events:auto;touch-action:none;display:none;transition:transform .12s, box-shadow .12s}
 #sprint.an{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 var(--gold-tief)}
 body.touch #sprint{display:block}
-#zunge{position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:calc(max(var(--s32),env(safe-area-inset-bottom)) + 96px);width:72px;height:72px;border-radius:999px;background:conic-gradient(var(--rose) calc(var(--cd,1)*360deg), #E6C49C 0);color:var(--text);font-family:"Brico";font-weight:800;font-size:14px;line-height:1;box-shadow:0 4px 0 #B4513F, var(--schatten);pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s, box-shadow .12s;-webkit-user-select:none;user-select:none}
-#zunge[hidden]{display:none}
-#zunge small{font-size:12px;opacity:.7}
-body.touch #zunge small{display:none}
-#zunge.bereit{animation:bereit .5s var(--feder)}
-@keyframes bereit{50%{transform:scale(1.15)}}
-#zunge:active{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 #B4513F}
-body:not(.touch) #zunge{bottom:max(var(--s32),env(safe-area-inset-bottom))}
+#faehig{position:absolute;right:max(var(--s24),env(safe-area-inset-right));bottom:calc(max(var(--s32),env(safe-area-inset-bottom)) + 96px);width:72px;height:72px;border-radius:999px;background:var(--rose);color:var(--text);font-family:"Brico";font-weight:800;font-size:14px;line-height:1;box-shadow:0 4px 0 #B4513F, var(--schatten);pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s, box-shadow .12s;-webkit-user-select:none;user-select:none}
+#faehig[hidden]{display:none}
+#faehig small{font-size:12px;opacity:.7}
+body.touch #faehig small{display:none}
+#faehig.an{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 #B4513F}
+#faehig:active{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 #B4513F}
+body:not(.touch) #faehig{bottom:max(var(--s32),env(safe-area-inset-bottom))}
 #ton{position:absolute;pointer-events:auto;left:max(var(--s16),env(safe-area-inset-left));bottom:max(var(--s16),env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:999px;background:var(--flaeche);box-shadow:var(--schatten);display:flex;align-items:center;justify-content:center;color:var(--text);transition:transform .15s var(--feder)}
 #ton:active{transform:scale(.92)}
 #ton svg{width:24px;height:24px}
@@ -168,7 +167,7 @@ body.touch .hinweis{bottom:calc(max(var(--s32),env(safe-area-inset-bottom)) + 96
   <div class="hinweis" id="hinweis">Maus lenkt · Leertaste sprintet</div>
   <button id="ton" aria-label="Ton an oder aus" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g class="an"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="aus"><path d="M17 9l5 6M22 9l-5 6"/></g></svg></button>
   <button id="sprint" aria-label="Sprinten">Sprint</button>
-  <button id="zunge" aria-label="Schnauzer-Zunge" hidden><span>Zunge</span><small>E</small></button>
+  <button id="faehig" aria-label="Fähigkeit" hidden><span id="faehig-text">Bartangel</span><small>E</small></button>
 </div>
 
 <section class="ebene dunst" id="start">
@@ -212,8 +211,8 @@ const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- Figuren ----------
 const FIGUREN = {
-  julian:{name:"Julian", vorteil:"Glotzauge. Sieht weiter, Pfeile warnen vor Großen.", namen:["Julian","Hyper-Julian","Julian (zu hyped)"], spruch:["Zu hyped gewesen.","Julian ist weg. Endlich Ruhe.","War eh zu laut."]},
-  ben:{name:"Ben", vorteil:"Schnauzer-Zunge. Zieht alle 12 s einen Kleineren ran.", namen:["Ben","Meme-Ben","Schnauzer-Ben"], spruch:["Kenn ich, das Meme.","Ben wiederholt sich. Nicht mehr.","Der Schnauzer bleibt."]},
+  julian:{name:"Julian", vorteil:"Glotzauge. Zoomt auf Knopfdruck raus und sieht die Großen.", namen:["Julian","Hyper-Julian","Julian (zu hyped)"], spruch:["Zu hyped gewesen.","Julian ist weg. Endlich Ruhe.","War eh zu laut."]},
+  ben:{name:"Ben", vorteil:"Bartangel. Angelt sich Kleinere mit dem Schnauzer heran.", namen:["Ben","Meme-Ben","Schnauzer-Ben"], spruch:["Kenn ich, das Meme.","Ben wiederholt sich. Nicht mehr.","Der Schnauzer bleibt."]},
   joop:{name:"Joop", vorteil:"Spaghetti-Arme. Frisst aus etwas größerer Entfernung.", namen:["Joop","Joost","Spaghetti-Joop"], spruch:["Ich heiß Joop, nicht Joost!","Die Arme waren zu lang.","Al dente erwischt."]},
   keanu:{name:"Keanu", vorteil:"Klebrig. Coins und Kleinere bleiben an ihm hängen.", namen:["Keanu","Popel-Keanu","Keanu (frisch)"], spruch:["Einfach weggepopelt.","Keanu ist im Taschentuch.","Ab in den Ärmel."]},
 };
@@ -259,7 +258,7 @@ let W=0, H=0, DPR=1;
 let zellen = [], coins = [], orte = [], teilchen = [], ringe = [], texte = [];
 let ich = null, laeuft = false, startZeit = 0, gefressen = 0, maxMasse = 0, letzteZeit = 0, schonBis = 0, wackeln = 0;
 let kam = {x:WELT/2, y:WELT/2, z:1};
-const eingabe = {dx:0, dy:0, kraft:0, sprint:false, maus:null, stick:null};
+const eingabe = {dx:0, dy:0, kraft:0, sprint:false, maus:null, stick:null, glotz:false};
 
 function groesse(){ DPR = Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight; canvas.width = W*DPR; canvas.height = H*DPR; }
 addEventListener("resize", groesse); groesse();
@@ -469,8 +468,8 @@ function spruch(text, bild, gold){
 
 // ---------- Eingabe ----------
 addEventListener("mousemove", e => { eingabe.maus = {x:e.clientX, y:e.clientY}; });
-addEventListener("keydown", e => { if (e.code==="Space" && laeuft){ eingabe.sprint = true; e.preventDefault(); } if (e.code==="KeyE" && laeuft) zungeLos(); });
-addEventListener("keyup", e => { if (e.code==="Space") eingabe.sprint = false; });
+addEventListener("keydown", e => { if (e.code==="Space" && laeuft){ eingabe.sprint = true; e.preventDefault(); } if (e.code==="KeyE" && laeuft) { if (ich.figur==="julian") eingabe.glotz = true; else zungeLos(); } });
+addEventListener("keyup", e => { if (e.code==="Space") eingabe.sprint = false; if (e.code==="KeyE") eingabe.glotz = false; });
 canvas.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; eingabe.stick = {id:e.pointerId, ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY}; });
 addEventListener("pointermove", e => { if (eingabe.stick && e.pointerId===eingabe.stick.id){ eingabe.stick.x=e.clientX; eingabe.stick.y=e.clientY; } });
 const stickLos = e => { if (eingabe.stick && e.pointerId===eingabe.stick.id) eingabe.stick = null; };
@@ -479,7 +478,7 @@ addEventListener("pointerup", stickLos); addEventListener("pointercancel", stick
 // iPhone: kein Zoom durch Doppeltippen oder Zwei-Finger-Geste im Spiel
 const imSpielfeld = el => el && (el === canvas || el.closest?.("#hud"));
 let letzterTipp = 0;
-document.addEventListener("touchstart", e => { if (laeuft && e.target.closest?.("#sprint, #zunge")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchstart", e => { if (laeuft && e.target.closest?.("#sprint, #faehig")) e.preventDefault(); }, {passive:false});
 document.addEventListener("touchend", e => {
   const t = Date.now();
   if (imSpielfeld(e.target) && t - letzterTipp < 350) e.preventDefault();
@@ -494,8 +493,10 @@ function zoomZurueck(){
   vp.content = c.replace("maximum-scale=1", "maximum-scale=1.01"); requestAnimationFrame(() => vp.content = c);
 }
 window.visualViewport?.addEventListener("resize", zoomZurueck);
-const zk = $("zunge");
-zk.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); zungeLos(); });
+const zk = $("faehig");
+zk.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { zk.setPointerCapture(e.pointerId); } catch {} zk.classList.add("an"); if (ich.figur==="julian") eingabe.glotz = true; else zungeLos(); });
+const faehigAus = () => { eingabe.glotz = false; zk.classList.remove("an"); };
+zk.addEventListener("pointerup", faehigAus); zk.addEventListener("pointercancel", faehigAus); zk.addEventListener("lostpointercapture", faehigAus);
 zk.addEventListener("contextmenu", e => e.preventDefault());
 const sp = $("sprint");
 sp.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { sp.setPointerCapture(e.pointerId); } catch {} eingabe.sprint = true; sp.classList.add("an"); ton.init(); vibrier(8); });
@@ -643,7 +644,7 @@ function ortGefressen(z, o){
 
 // ---------- Fähigkeiten ----------
 let zunge = null, zungeBereit = 0, zungeWarBereit = true;
-const ZUNGE_PAUSE = 12000;
+const ZUNGE_PAUSE = 0;
 function zungeLos(){
   if (!laeuft || !ich || ich.tot || ich.figur !== "ben" || zunge || jetzt() < zungeBereit) return;
   const r = radius(ich.m), weite = r + 280;
@@ -655,7 +656,7 @@ function zungeLos(){
   }
   const w = Math.atan2(ich.vy || eingabe.dy, ich.vx || eingabe.dx);
   zunge = {t:0, ziel, leer: !ziel, wx: ich.x + Math.cos(w)*weite, wy: ich.y + Math.sin(w)*weite, gezogen:false};
-  zungeBereit = jetzt() + (ziel ? ZUNGE_PAUSE : 2500); zungeWarBereit = false;
+  zungeBereit = jetzt() + 550;
   ton.zunge(); vibrier(15);
 }
 function faehigkeiten(dt){
@@ -672,11 +673,6 @@ function faehigkeiten(dt){
       if (d > soll) { z.x += dx/d*(d-soll); z.y += dy/d*(d-soll); z.vx *= .5; z.vy *= .5; }
     }
     if (zunge.t > .55) zunge = null;
-  }
-  if (ich.figur === "ben") {
-    const rest = Math.max(0, zungeBereit - jetzt()), k = $("zunge");
-    k.style.setProperty("--cd", 1 - rest/ZUNGE_PAUSE);
-    if (!rest && !zungeWarBereit) { zungeWarBereit = true; k.classList.remove("bereit"); void k.offsetWidth; k.classList.add("bereit"); }
   }
   // Keanu: klebrig
   if (ich.figur === "keanu" && !ich.tot) {
@@ -715,7 +711,7 @@ function faehigkeitZeichnen(t){
   }
 }
 function glotzPfeile(t){
-  if (!laeuft || ich.figur !== "julian" || ich.tot) return;
+  if (!laeuft || ich.figur !== "julian" || ich.tot || !eingabe.glotz) return;
   const halbB = W/2/kam.z, halbH = H/2/kam.z;
   for (const o of zellen) {
     if (o.tot || o.ich || o.m < ich.m*1.25) continue;
@@ -877,7 +873,7 @@ function loop(t){
   if (laeuft) {
     schritt(dt);
     const r = radius(ich.m), basis = Math.max(Math.min(W,H), Math.max(W,H)*0.62);
-    const zz = Math.min(2.6, basis*(W<600?0.019:0.0135)*Math.pow(r, -0.5)) * (ich.figur==="julian" ? 0.82 : 1);
+    const zz = Math.min(2.6, basis*(W<600?0.019:0.0135)*Math.pow(r, -0.5)) * (ich.figur==="julian" && eingabe.glotz ? 0.42 : 1);
     kam.x += (ich.x - kam.x)*Math.min(1, dt*8); kam.y += (ich.y - kam.y)*Math.min(1, dt*8); kam.z += (zz - kam.z)*Math.min(1, dt*2.5);
     angezeigt += (ich.m - angezeigt)*Math.min(1, dt*10); $("masse").textContent = Math.round(angezeigt);
     hudTimer -= dt; if (hudTimer <= 0) { hud(); hudTimer = .25; }
@@ -911,8 +907,8 @@ function spielStart(){
   $("start").hidden = true; $("ende").hidden = true; $("hud").hidden = false;
   $("hinweis").style.opacity = 1; setTimeout(() => $("hinweis").style.opacity = 0, 5000);
   zunge = null; zungeBereit = 0; zungeWarBereit = true;
-  $("zunge").hidden = wahl !== "ben";
-  $("hinweis").textContent = istTouch ? "Daumen ziehen lenkt" : (wahl==="ben" ? "Maus lenkt · Leertaste sprintet · E: Zunge" : "Maus lenkt · Leertaste sprintet");
+  $("faehig").hidden = !(wahl === "ben" || wahl === "julian"); $("faehig-text").textContent = wahl === "julian" ? "Glotzen" : "Bartangel"; eingabe.glotz = false;
+  $("hinweis").textContent = istTouch ? "Daumen ziehen lenkt" : (wahl==="ben" ? "Maus lenkt · Leertaste sprintet · E: Bartangel" : wahl==="julian" ? "Maus lenkt · Leertaste sprintet · E halten: Glotzen" : "Maus lenkt · Leertaste sprintet");
   zoomZurueck(); laeuft = true; hud(); ton.init(); ton.musik(true); countdown();
   ring(ich.x, ich.y, radius(ich.m), radius(ich.m)*3, "#2E7D6B", .7);
 }
@@ -924,7 +920,7 @@ function hochzaehlen(el, ziel, dauer){
 }
 
 async function spielEnde(fresser){
-  laeuft = false; spAus(); eingabe.stick = null; ton.musik(false);
+  laeuft = false; spAus(); faehigAus(); eingabe.stick = null; ton.musik(false);
   const punkte = Math.round(maxMasse), sek = Math.round((jetzt()-startZeit)/1000);
   const neu = punkte > rekord; if (neu) { rekord = punkte; localStorage.setItem("elb-rekord", rekord); }
   $("ende-bild").src = BILDER[fresser.bild].src;
